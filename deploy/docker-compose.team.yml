@@ -1,0 +1,34 @@
+services:
+  secure-redaction-team:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.team
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=512m
+    volumes:
+      - team_data:/var/lib/secure-redaction
+    environment:
+      - SREDACT_STORAGE_ROOT=/var/lib/secure-redaction
+      - SREDACT_JWT_SECRET_FILE=/run/secrets/jwt_secret
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+    networks:
+      - internal_only
+    ports:
+      - "127.0.0.1:8443:8443"
+
+volumes:
+  team_data:
+
+networks:
+  internal_only:
+    driver: bridge
+    internal: true

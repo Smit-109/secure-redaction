@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://secure-redaction.local/schemas/manifest.schema.json",
+  "title": "BatchReviewManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "manifest_id", "created_at", "policy_id", "policy_version", "items"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "manifest_id": { "type": "string" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "policy_id": { "type": "string" },
+    "policy_version": { "type": "string" },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_id",
+          "input_path",
+          "source_sha256",
+          "plan_path",
+          "output_path",
+          "receipt_path",
+          "review_status",
+          "findings_count",
+          "warnings"
+        ],
+        "properties": {
+          "item_id": { "type": "string" },
+          "input_path": { "type": "string" },
+          "source_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "plan_path": { "type": "string" },
+          "output_path": { "type": "string" },
+          "receipt_path": { "type": "string" },
+          "review_status": { "type": "string", "enum": ["pending_review", "approved", "skipped"] },
+          "findings_count": { "type": "integer", "minimum": 0 },
+          "warnings": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

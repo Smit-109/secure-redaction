@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+coverage.xml
+htmlcov/
+
+# Node / Web UI
+apps/web/node_modules/
+apps/web/dist/
+apps/web/.vite/
+apps/web/playwright-report/
+apps/web/test-results/
+*.tsbuildinfo
+
+# Local runtime / sensitive outputs (never commit per GITHUB.md)
+*.sqlite
+*.sqlite3
+*.db
+.env
+.env.*
+!.env.example
+tmp/
+*.tmp
+*.bak
+private_receipts/
+private_audit/
+*.private.json
+*.key
+*.pem
+fixtures/real/
+samples/real/
+
+# OS / Editor / Local UAF state
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.uaf/

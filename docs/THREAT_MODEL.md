@@ -1,0 +1,14 @@
+# Threat Model & Control Traceability
+
+| Threat (`SECURITY.md`) | Implemented Control(s) | Automated Verification | Residual Risk |
+|---|---|---|---|
+| Malformed PDFs / parser bugs | Magic-byte check, `pikepdf`/`pypdfium2`/`pdfminer` in isolated subprocesses (`core/worker.py`) | `test_malformed_encrypted_and_bad_header_rejected` | Zero-day in native parser inside worker; mitigated by rlimits and separate verifier |
+| Decompression bombs / DoS | `ResourceLimits` (`max_file_bytes`, `max_pages`, `max_page_pixels`, `worker_timeout_sec`, `RLIMIT_CPU`/`RLIMIT_FSIZE`) | `test_resource_limits_enforced` | Windows/non-POSIX hosts rely on wall-clock timeout and pixel bounds without `setrlimit` |
+| Path traversal & symlink races | `O_NOFOLLOW`, `lstat` parent/target symlink checks (`core/storage.py`), read-only quarantine | `test_hostile_filenames_and_symlink_rejection` | Race between initial check and open minimized via `O_NOFOLLOW` + quarantine copy |
+| Shell injection | `subprocess.run(..., shell=False)` everywhere (`core/worker.py`, `core/verify.py`) | `test_hostile_filenames_and_symlink_rejection` | None via shell interpolation |
+| Hidden PDF structures / history | Brand-new `pikepdf.Pdf.new()` raster PDF; multi-stack verifier (`pypdf` + `pikepdf` + Poppler) | `test_hostile_pdf_strips_streams_attachments_metadata_history` | Future format additions require separate threat models |
+| Rotation / CropBox coordinate mismatch | `PageGeometry` intersection + 90° rotation transform + outward `floor`/`ceil` + `pad_px` | `test_rotated_and_cropped_pages_redact_exact_visual_region`, `test_geometry.py` | Sub-pixel border outside `pad_px` if manual box drawn too tightly |
+| OCR false negatives | Mandatory human review, OCR coverage/confidence metrics, low-confidence explicit warning | `test_low_confidence_or_empty_ocr_disclosed_explicitly` | OCR cannot guarantee 100% recall on degraded scans |
+| XSS / CSRF / local port attacks | Per-session 256-bit Bearer token, `Host`/`Origin`/`Referer` allowlist, CSP `script-src 'self'`, React text nodes | `test_api_auth_origin_host_and_full_workbench_flow`, `App.test.tsx` | Local process running as same OS user can inspect terminal token |
+| Sensitive leakage in logs / receipts | Public receipt omits filename, source hash, text, coordinates; findings mask `preview_redacted` | `test_logs_and_api_responses_omit_sensitive_canaries`, `test_receipt_privacy_and_digest_and_signature` | Optional private audit logs (if enabled by operator) require user access control |
+| Partial / unverified export | Atomic staging + `os.replace` gated strictly on `VerificationReport.require_passed()` | `test_mutation_broken_mask_fails_verification_and_leaves_no_output` | Interrupted write before `os.replace` leaves staging file inside private temp dir cleaned on exit |

@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "secure-redaction"
+version = "0.1.0"
+description = "Offline-capable, verifiable document disclosure and high-assurance PDF/image redaction workbench"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Secure Redaction Contributors" }]
+dependencies = [
+  "cryptography>=44.0.0",
+  "fastapi>=0.115.0",
+  "jsonschema>=4.23.0",
+  "pdfminer.six>=20240706",
+  "pikepdf>=9.0.0",
+  "pillow>=11.0.0",
+  "pydantic>=2.10.0",
+  "pypdf>=5.0.0",
+  "pypdfium2>=4.30.0",
+  "python-multipart>=0.0.18",
+  "pyyaml>=6.0.2",
+  "rich>=13.9.0",
+  "typer>=0.15.0",
+  "uvicorn>=0.32.0",
+]
+
+[project.optional-dependencies]
+ocr = [
+  "rapidocr-onnxruntime>=1.4.0",
+  "onnxruntime>=1.20.0",
+  "numpy>=1.26.0",
+]
+dev = [
+  "httpx2>=2.10.0",
+  "hypothesis>=6.100.0",
+  "pytest>=8.3.0",
+  "ruff>=0.9.0",
+]
+
+[project.scripts]
+secure-redaction = "cli.main:main"
+
+[tool.setuptools.packages.find]
+include = ["core*", "cli*", "fixtures*", "server*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "unit: fast isolated unit tests",
+  "integration: multi-module integration tests",
+  "adversarial: security and negative adversarial tests",
+  "e2e: end-to-end UI or full-stack tests",
+  "slow: resource-heavy or benchmark tests",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "SIM"]
+ignore = ["S101", "S404", "S603", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108", "S607"]
+"fixtures/**" = ["S105", "S106"]
