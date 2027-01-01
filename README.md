@@ -1,2 +1,81 @@
-# Secure Document Redaction — execution pack
-Start with START_PROMPT.md. This is an implementation mandate, not a completed product. Build locally now; public release requires owner approval and security gates. All requirements are proposed unless explicitly marked otherwise. No mandatory cloud, paid APIs, telemetry or founder-funded infrastructure.
+# Secure Redaction — Verifiable Document Disclosure
+
+An open-source, offline-capable redaction workbench for PDFs, PNGs, and JPEGs. Rather than drawing cosmetic black rectangles over source content, Secure Redaction burns masks into RGB24 pixel buffers inside isolated subprocesses, reconstructs a brand-new minimal artifact from scratch, verifies the output across multiple independent parsers and renderers, and emits a privacy-preserving verification receipt.
+
+## Key Properties
+- **Offline & privacy by default**: Runs locally with zero accounts, zero telemetry, and no outbound network calls at runtime.
+- **High-assurance raster reconstruction**: Rebuilds PDFs strictly from sanitized pixels—stripping source streams, fonts, incremental history, attachments, annotations, forms, JavaScript, and metadata (`core/sanitize.py`).
+- **Independent multi-stack verification**: Fails closed if `pypdf`, `pikepdf`, or Poppler (`pdfinfo` / `pdftotext` / `pdftoppm`) detect forbidden structures, residual text, pixel leakage, or parser disagreement (`core/verify.py`).
+- **Local detection with mandatory human review**: Born-digital extraction (`pdfminer.six`), offline OCR (`rapidocr-onnxruntime`), and policy regexes emit masked previews (`a***d`) that require human Accept/Reject before export.
+- **Minimal verification receipts**: Public receipts record output SHA-256, policy ID/version, OCR coverage counts, verification checks, and optional Ed25519 signatures—never source filenames, source hashes, extracted text, or coordinates.
+- **Accessible keyboard-first UI**: React/TypeScript workbench (`apps/web/`) with light/dark themes, keyboard navigation/box entry, and verified-only export gating.
+
+## Screenshots (Synthetic Data)
+
+![Review workbench (light theme)](docs/screenshots/workbench_review_light.png)
+![Verified output preview (dark theme)](docs/screenshots/workbench_verified_dark.png)
+
+## Quickstart
+
+### Prerequisites
+- Python `3.11+`
+- System Poppler utilities (`poppler-utils` on Debian/Ubuntu, `poppler` via Homebrew on macOS) for independent third-stack verification
+- Node.js `20+` (only required to build/develop the web UI)
+
+### Install & Launch Local Workbench
+
+```bash
+python3.11 -m venv .venv
+.venv/bin/pip install -e ".[ocr,dev]"
+
+# Build static React UI once
+cd apps/web && npm ci && npm run build && cd ../..
+
+# Launch local loopback workbench (127.0.0.1 only, per-session Bearer token)
+.venv/bin/secure-redaction serve --port 8765
+```
+
+### CLI & Batch Workflow
+
+```bash
+# 1. Inspect document bounds and hidden-structure warnings safely
+.venv/bin/secure-redaction inspect input.pdf
+
+# 2. Detect emails/phones/IDs locally (born-digital + offline RapidOCR)
+.venv/bin/secure-redaction detect input.pdf --plan-out plan.json
+
+# 3. Review plan.json: mark suggested regions "accepted" or "rejected"
+#    Or create a manual region plan directly:
+.venv/bin/secure-redaction plan-init input.pdf --out plan.json --region 0:norm:0.10,0.12,0.55,0.18
+
+# 4. Burn masks, reconstruct, verify across independent stacks, and emit receipt
+.venv/bin/secure-redaction redact input.pdf --plan plan.json --out redacted.pdf --receipt receipt.json
+
+# 5. Independently verify an exported PDF and its receipt
+.venv/bin/secure-redaction verify redacted.pdf --plan plan.json
+.venv/bin/secure-redaction receipt-verify receipt.json redacted.pdf
+```
+
+See [docs/QUICKSTART.md](docs/QUICKSTART.md), [docs/OFFLINE_INSTALL.md](docs/OFFLINE_INSTALL.md), and [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+
+## Architecture Overview
+```
+untrusted input ─▶ quarantine + magic/limit check (core/ingest.py)
+                ─▶ isolated render & text/OCR detect (core/render.py, extract.py, ocr.py, detect.py)
+                ─▶ human review & source-bound plan (core/plan.py)
+                ─▶ pixel burn + fresh PDF/image build (core/sanitize.py)
+                ─▶ multi-stack fail-closed verifier (core/verify.py: pypdf + pikepdf + Poppler)
+                ─▶ atomic promote + minimal receipt (core/storage.py, receipt.py)
+```
+
+## Contributing
+We welcome open-source contributions! Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- Run `make test`, `make lint`, `make web-test`, and `make scan` before opening a PR.
+- Never submit real confidential documents in issues, fixtures, or PRs—use [fixtures/synthetic/generator.py](fixtures/synthetic/generator.py).
+
+## Explicit Limitations & Non-Claims
+- **Raster tradeoff**: High-assurance raster mode removes selectable text and document structure/accessibility tags from exported PDFs.
+- **Detection scope**: Local text/OCR + regex detection assists human review and is not infallible; human review is required by default.
+- **Storage cleanup**: Temporary workspaces are deleted on completion, cancellation, or error, without claiming physical SSD block erasure.
+- **Experimental team mode**: Optional multi-tenant self-hosting ([server/](server/), [deploy/docker-compose.team.yml](deploy/docker-compose.team.yml)) is disabled by default and requires independent security review and operator IdP JWKS setup before production deployment.
+- **No compliance certification**: This project has not undergone an external third-party security certification and does not provide legal advice or regulatory compliance guarantees.

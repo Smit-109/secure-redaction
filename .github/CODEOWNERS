@@ -1,0 +1,13 @@
+# Default owner for all repository changes
+* @Smit-109
+
+# Security-critical paths require maintainer sign-off and adversarial/mutation tests
+/core/sanitize.py @Smit-109
+/core/verify.py @Smit-109
+/core/geometry.py @Smit-109
+/core/storage.py @Smit-109
+/core/worker.py @Smit-109
+/core/ingest.py @Smit-109
+/core/api/ @Smit-109
+/server/ @Smit-109
+/.github/workflows/ @Smit-109

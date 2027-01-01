@@ -1,8 +1,15 @@
-# Execution gates
-M0: inspect repo, choose dependencies after license/feasibility spikes, write ADRs, create synthetic fixtures and CI.
-M1: manual PDF redaction CLI vertical slice with isolated render, fresh raster PDF, independent verifier and negative tests. No UI mock substitute.
-M2: polished local UI, OCR suggestions, manual review, receipt, offline packaging. Test end-to-end and accessibility.
-M3: batch policy, API/SDK, image formats, benchmark suite, documentation and cross-platform installers.
-M4: optional team self-hosting, auth, roles, approvals, audit and deployment hardening. Separate security review.
-M5: release candidate, independent human security review, reproducible builds where feasible, signed artifacts, SBOM, vulnerability process, pilot feedback. Owner approval before public release.
-Parallel validation: 8–10 real interviews across legal/public records/journalism/security, synthetic workflow trials, record consent and anonymized evidence; never invent responses. Reassess scope based on findings. No mandatory waiting period for local build.
+# Roadmap
+
+## Completed Locally (Pre-Release Candidate `0.1.0-rc1`)
+- **M0 (Foundation)**: ADRs (`work/DECISIONS.md`), JSON schemas (`schemas/`), reproducible synthetic adversarial corpus (`fixtures/synthetic/generator.py`), CI & secret scanning.
+- **M1 (PDF Vertical Slice & CLI)**: Isolated ingestion/rendering, coordinate transforms (CropBox, `/Rotate`, negative origin), pixel-burned PDF reconstruction, multi-stack verification (`pypdf` + `pikepdf` + Poppler), atomic promotion, and minimal/Ed25519 receipts.
+- **M2 (Local UI & Offline Detection)**: `pdfminer.six` extraction, offline `rapidocr-onnxruntime` adapter, policy regex detection, hardened `127.0.0.1` loopback FastAPI service, and accessible React/TypeScript UI (`apps/web/`).
+- **M3 (Batch, Images, Benchmarks & Packaging)**: Batch prepare/apply manifests, PNG/JPEG metadata stripping & export, Python SDK (`core/sdk.py`), 1/10/100-page + subgroup benchmarks, offline wheel bundle builder.
+- **M4 (Optional Self-Hosted Team Mode — Experimental)**: Multi-tenant SQLite store, RBAC, uploader/reviewer separation, quotas, tamper-evident hash-chained audit log, backup/restore, container compose.
+
+## Open Milestones & Contributor Opportunities
+- **Cross-Platform Runner Verification (`A21`)**: Run and harden native macOS and Windows CI checks (`cross-platform-smoke` in `.github/workflows/ci.yml`).
+- **Independent Human Security Audit & User Validation**: External code/security review and real-world workflow trials before removing `experimental` / `rc` labels.
+- **Language & Entity Policy Packs**: International identifiers, multilingual OCR adapters (e.g., optional Tesseract/Paddle adapters), and expanded synthetic adversarial fixtures.
+- **Searchable Safe Export (Future Research)**: Separate format-specific threat model and verifier before ever supporting selectable text in sanitized outputs.
+- **Full IdP JWKS Integration for Team Mode**: RS256/EdDSA OIDC discovery and JWKS verification for multi-tenant deployments.

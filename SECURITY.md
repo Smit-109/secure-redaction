@@ -1,5 +1,20 @@
-# Threat model and invariants
-Assets: source, extracted text, OCR, thumbnails, masks, output, audit records, credentials. Adversaries: malicious documents, curious recipients, malicious tenants, compromised plugins, accidental operators.
-Never treat visual overlays, annotations, cropping or encryption as redaction. Rebuild output from masked pixels; prohibit source streams, incremental history, embedded files, JavaScript, forms, annotations, hidden layers, alternate images, metadata and unexpected object types. Check decoded output pixels with independent parser/render path where feasible. Reject ambiguity, failed pages, parser disagreement, incomplete jobs, stale plans and unsupported features. Do not silently downgrade.
-Threats: malformed files, decompression bombs, path traversal, symlink races, XSS from extracted text, SSRF, CSRF, local port attacks, temp leakage, crash dumps, OCR false negatives, rotation errors, hidden text, malicious fonts, dependency compromise, receipt tampering. Map each to tests and residual risks. No logs of content or secrets. Disable external model calls by default; never execute document instructions. For team mode enforce authorization on every object and job; encryption in transit and user-controlled at-rest storage.
-Receipts attest observed checks, not correctness of selection. Optional signatures use standard libraries and user-managed keys; verifier must check artifact digest and trust policy. No sensitive values or low-entropy hashes of redacted strings in public receipts.
+# Security Policy & Threat Model
+
+## Reporting a Vulnerability
+**Do not open a public GitHub issue for suspected redaction bypasses, parser escapes, or privilege escalation.**
+
+Report security issues privately via GitHub Private Vulnerability Reporting:
+- https://github.com/Smit-109/secure-redaction/security/advisories/new
+
+Please include:
+- Version or commit SHA
+- **Synthetic** minimal reproduction fixture (never send real confidential documents)
+- Expected fail-closed behavior vs observed output
+
+## Security Invariants & Threat Model
+- Never treat visual overlays, annotations, cropping, or encryption as redaction.
+- Rebuild exported PDFs strictly from masked RGB24 pixels; prohibit source streams, incremental history (`%%EOF` > 1 / `/Prev`), embedded files, JavaScript, forms, annotations, hidden layers, metadata, and unexpected `/Resources` keys.
+- Verify output structure, zero extracted text, and decoded pixel regions across independent parsers (`pypdf`, `pikepdf`, and Poppler CLI tools); fail closed on parser disagreement or missing verifier tools unless `--allow-degraded-verifier` is explicitly passed.
+- Enforce symlink (`O_NOFOLLOW`/`lstat`) checks, private `0700` temp workspaces, isolated subprocess execution (`shell=False`), resource limits, and atomic `os.replace` export gated on verification.
+
+See [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) and the original architecture threat specification in [docs/execution-pack/SECURITY.md](docs/execution-pack/SECURITY.md).

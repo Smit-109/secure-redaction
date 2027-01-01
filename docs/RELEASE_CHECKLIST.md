@@ -1,9 +1,11 @@
 # Release Readiness Checklist (M5)
 
 - [x] Core CLI, local loopback API, accessible web UI, batch manifest, image formats, and optional team mode implemented locally
-- [x] Unit, property, mutation, integration, offline, API security, UI keyboard/a11y, and tenant isolation suites passing
-- [x] Real benchmark report captured on synthetic corpus (`work/benchmark_results.json`)
-- [x] CycloneDX SBOM generator implemented (`scripts/generate_sbom.py`)
-- [ ] **BLOCKER FOR PUBLIC RELEASE**: Independent human security review not yet performed (never fabricated)
-- [ ] **BLOCKER FOR PUBLIC RELEASE**: Parallel market/user validation interviews (8–10 real interviews) not yet performed
-- [ ] **BLOCKER FOR PUBLIC RELEASE**: Explicit owner authorization required before adding `LICENSE`, pushing to remote, or publishing releases
+- [x] Unit, property, fuzz, mutation, integration, offline, API security, UI keyboard/`axe-core` a11y, and tenant isolation suites passing
+- [x] Real benchmark report captured on 1/10/100-page & subgroup synthetic corpus (`work/benchmark_results.json`)
+- [x] CycloneDX SBOM generator (`scripts/generate_sbom.py`), secret scanner (`scripts/secret_scan.py`), isolated PR tester (`scripts/test_pr_isolated.sh`), and synthetic UI screenshots (`docs/screenshots/`) committed
+- [x] Apache-2.0 `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `GOVERNANCE.md`, `ROADMAP.md`, `CHANGELOG.md`, and `.github/CODEOWNERS` ready
+- [ ] **PUBLIC LAUNCH GATE**: Independent human security review (never fabricated)
+- [ ] **PUBLIC LAUNCH GATE**: Parallel market/user validation interviews (8–10 real interviews)
+- [ ] **CI RUNNER GATE**: Verify `cross-platform-smoke` (`macos-latest`, `windows-latest`) on GitHub Actions
+- [ ] **OWNER ACTION**: Authorize pushing to GitHub (`Smit-109/secure-redaction`) and enabling branch protection + Private Vulnerability Reporting
