@@ -429,27 +429,62 @@ def verify_standalone_pdf(
     output_pdf_path: Path,
     expected_pages: list[PageGeometry],
     *,
+    accepted_masks: dict[int, list[tuple[float, float, float, float]]] | None = None,
+    dpi: int = 150,
     canaries: list[str] | None = None,
     limits: ResourceLimits = DEFAULT_LIMITS,
     allow_degraded_verifier: bool = False,
 ) -> VerificationReport:
-    """Verify structural hygiene, zero text, and canary absence on an exported PDF."""
+    """Verify structural hygiene, zero text, canary absence, and optional mask pixels on an exported PDF."""
+    from core.geometry import normalized_to_pixel_rect
+
     checks = _check_pypdf_structure(output_pdf_path, expected_pages, canaries)
-    dummy_recs = [
-        SanitizedPageRecord(
-            page_index=p.page_index,
-            width_px=1,
-            height_px=1,
-            width_pt=p.display_width_pt,
-            height_pt=p.display_height_pt,
-            burned_pixel_rects=[],
-        )
-        for p in expected_pages
-    ]
+    page_records: list[SanitizedPageRecord] = []
+
+    try:
+        with pikepdf.open(output_pdf_path) as pdf:
+            for idx, exp in enumerate(expected_pages):
+                w_px, h_px = 1, 1
+                if idx < len(pdf.pages):
+                    xobjs = pdf.pages[idx].get("/Resources", {}).get("/XObject", {})
+                    if len(xobjs) == 1:
+                        img_obj = next(iter(xobjs.values()))
+                        w_px = int(img_obj.get("/Width", 1))
+                        h_px = int(img_obj.get("/Height", 1))
+                rects: list[tuple[int, int, int, int]] = []
+                if accepted_masks and w_px > 1 and h_px > 1:
+                    for norm_box in accepted_masks.get(idx, []):
+                        rects.append(normalized_to_pixel_rect(norm_box, w_px, h_px, pad_px=0))
+                page_records.append(
+                    SanitizedPageRecord(
+                        page_index=exp.page_index,
+                        width_px=w_px,
+                        height_px=h_px,
+                        width_pt=exp.display_width_pt,
+                        height_pt=exp.display_height_pt,
+                        burned_pixel_rects=rects,
+                    )
+                )
+    except Exception:
+        page_records = [
+            SanitizedPageRecord(
+                page_index=p.page_index,
+                width_px=1,
+                height_px=1,
+                width_pt=p.display_width_pt,
+                height_pt=p.display_height_pt,
+                burned_pixel_rects=[],
+            )
+            for p in expected_pages
+        ]
+
+    if accepted_masks is not None:
+        checks.extend(_check_pikepdf_decoded_pixels(output_pdf_path, page_records, canaries))
+
     poppler_checks, poppler_avail, disagreement = _check_poppler_independent(
         output_pdf_path,
-        dummy_recs,
-        dpi=150,
+        page_records,
+        dpi=dpi,
         limits=limits,
         allow_degraded_verifier=allow_degraded_verifier,
     )

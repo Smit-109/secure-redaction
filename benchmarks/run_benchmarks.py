@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 import pikepdf
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 from core import __version__
 from core.detect import detect_sensitive_regions
@@ -97,6 +97,116 @@ def _visual_fidelity_outside_mask(
     mask[int(y0 * h) : int(y1 * h) + 2, int(x0 * w) : int(x1 * w) + 2] = False
     diff = np.abs(arr_a[mask] - arr_b[mask])
     return float(np.mean(diff == 0))
+
+
+def _evaluate_labeled_detection(tmp: Path) -> list[dict[str, Any]]:
+    """Measure detection precision and recall separately by subgroup and entity (no aggregate hiding)."""
+    ground_truth: dict[str, str] = {
+        "email": "bench.user@example.invalid",
+        "phone": "+1-555-0148",
+        "government_id": "123-45-6789",
+        "ip_address": "192.0.2.42",
+    }
+    subgroups: list[tuple[str, Path]] = []
+
+    # 1. Born-digital PDF
+    bd_pdf = tmp / "det_born_digital.pdf"
+    font_dict = pikepdf.Dictionary(
+        {
+            "/Type": pikepdf.Name("/Font"),
+            "/Subtype": pikepdf.Name("/Type1"),
+            "/BaseFont": pikepdf.Name("/Helvetica"),
+        }
+    )
+    with pikepdf.Pdf.new() as pdf:
+        ops = [
+            "BT",
+            f"/F1 12 Tf 1 0 0 1 72 700 Tm (Email: {ground_truth['email']}) Tj",
+            f"/F1 12 Tf 1 0 0 1 72 670 Tm (Phone: {ground_truth['phone']}) Tj",
+            f"/F1 12 Tf 1 0 0 1 72 640 Tm (ID: {ground_truth['government_id']}) Tj",
+            f"/F1 12 Tf 1 0 0 1 72 610 Tm (IP: {ground_truth['ip_address']}) Tj",
+            "/F1 12 Tf 1 0 0 1 72 560 Tm (Public benign text line 2026.) Tj",
+            "ET",
+        ]
+        cstream = pikepdf.Stream(pdf, ("\n".join(ops) + "\n").encode("ascii"))
+        pdf.pages.append(
+            pikepdf.Page(
+                pikepdf.Dictionary(
+                    {
+                        "/Type": pikepdf.Name("/Page"),
+                        "/MediaBox": pikepdf.Array([0, 0, 612, 792]),
+                        "/Resources": pikepdf.Dictionary({"/Font": pikepdf.Dictionary({"/F1": font_dict})}),
+                        "/Contents": cstream,
+                    }
+                )
+            )
+        )
+        pdf.save(bd_pdf, deterministic_id=True)
+    subgroups.append(("born_digital", bd_pdf))
+
+    # 2. Clean scanned PDF & 3. Low-contrast degraded scan
+    font_path = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+    font = ImageFont.truetype(str(font_path), 28) if font_path.exists() else ImageFont.load_default()
+    for label, bg, fg in [
+        ("clean_scan", (255, 255, 255), (0, 0, 0)),
+        ("low_contrast_scan", (230, 230, 230), (195, 195, 195)),
+    ]:
+        im = Image.new("RGB", (1275, 1650), bg)
+        dr = ImageDraw.Draw(im)
+        dr.text((100, 160), f"Email: {ground_truth['email']}", fill=fg, font=font)
+        dr.text((100, 240), f"Phone: {ground_truth['phone']}", fill=fg, font=font)
+        dr.text((100, 320), f"ID: {ground_truth['government_id']}", fill=fg, font=font)
+        dr.text((100, 400), f"IP: {ground_truth['ip_address']}", fill=fg, font=font)
+        dr.text((100, 520), "Public benign text line 2026.", fill=fg, font=font)
+        sc_pdf = tmp / f"det_{label}.pdf"
+        with pikepdf.Pdf.new() as pdf:
+            st = pikepdf.Stream(pdf, zlib.compress(im.tobytes(), level=6))
+            st["/Type"] = pikepdf.Name("/XObject")
+            st["/Subtype"] = pikepdf.Name("/Image")
+            st["/Width"] = im.width
+            st["/Height"] = im.height
+            st["/ColorSpace"] = pikepdf.Name("/DeviceRGB")
+            st["/BitsPerComponent"] = 8
+            st["/Filter"] = pikepdf.Name("/FlateDecode")
+            cs = pikepdf.Stream(pdf, b"q 612 0 0 792 0 0 cm /Im0 Do Q\n")
+            pdf.pages.append(
+                pikepdf.Page(
+                    pikepdf.Dictionary(
+                        {
+                            "/Type": pikepdf.Name("/Page"),
+                            "/MediaBox": pikepdf.Array([0, 0, 612, 792]),
+                            "/Resources": pikepdf.Dictionary({"/XObject": pikepdf.Dictionary({"/Im0": st})}),
+                            "/Contents": cs,
+                        }
+                    )
+                )
+            )
+            pdf.save(sc_pdf, deterministic_id=True)
+        subgroups.append((label, sc_pdf))
+
+    metrics: list[dict[str, Any]] = []
+    for subgroup, path in subgroups:
+        rep = detect_sensitive_regions(path)
+        found_by_cat: dict[str, int] = {}
+        for f in rep.findings_payload["findings"]:
+            cat = str(f["category"])
+            found_by_cat[cat] = found_by_cat.get(cat, 0) + 1
+        per_entity: dict[str, dict[str, float | int]] = {}
+        for cat in ground_truth:
+            tp = 1 if found_by_cat.get(cat, 0) >= 1 else 0
+            fp = max(0, found_by_cat.get(cat, 0) - 1)
+            fn = 1 - tp
+            prec = round(tp / (tp + fp), 4) if (tp + fp) > 0 else 0.0
+            rec = round(tp / (tp + fn), 4)
+            per_entity[cat] = {"tp": tp, "fp": fp, "fn": fn, "precision": prec, "recall": rec}
+        metrics.append(
+            {
+                "subgroup": subgroup,
+                "coverage": rep.coverage,
+                "per_entity": per_entity,
+            }
+        )
+    return metrics
 
 
 def run_benchmark_suite(page_counts: list[int], dpi: int = 150, repeats: int = 2) -> dict[str, Any]:
@@ -184,6 +294,10 @@ def run_benchmark_suite(page_counts: list[int], dpi: int = 150, repeats: int = 2
                     }
                 )
 
+    detection_quality = []
+    with tempfile.TemporaryDirectory(prefix="sredact_det_bench_") as dtd:
+        detection_quality = _evaluate_labeled_detection(Path(dtd))
+
     peak_rss_kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return {
         "version": __version__,
@@ -194,6 +308,7 @@ def run_benchmark_suite(page_counts: list[int], dpi: int = 150, repeats: int = 2
         },
         "peak_self_rss_kb": peak_rss_kb,
         "results": results,
+        "detection_quality_by_subgroup": detection_quality,
     }
 
 

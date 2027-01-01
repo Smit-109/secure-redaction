@@ -172,8 +172,12 @@ def cmd_verify(
 ) -> None:
     """Independently verify structural hygiene and text absence on a sanitized PDF."""
     try:
+        from core.geometry import PageGeometry, region_bbox_to_normalized
+
         info = inspect_document(output_file)
         expected_pages = info.pages
+        accepted_masks: dict[int, list[tuple[float, float, float, float]]] | None = None
+        verify_dpi = 150
         if plan_file is not None:
             plan = load_plan(plan_file)
             if len(plan.pages) != len(info.pages):
@@ -181,9 +185,34 @@ def cmd_verify(
                     ErrorCode.VERIFICATION_FAILED,
                     f"Output page count {len(info.pages)} != plan {len(plan.pages)}",
                 )
+            verify_dpi = plan.render_dpi
+            accepted_masks = {i: [] for i in range(len(plan.pages))}
+            for reg in plan.regions:
+                if reg.status == "accepted" and 0 <= reg.page_index < len(plan.pages):
+                    p = plan.pages[reg.page_index]
+                    # Use original plan page geometry if pdf_points_media, else output page geometry
+                    geom = (
+                        PageGeometry(
+                            page_index=p.page_index,
+                            media_box=(0.0, 0.0, p.width_pt, p.height_pt),
+                            crop_box=tuple(p.crop_box) if p.crop_box else (0.0, 0.0, p.width_pt, p.height_pt),  # type: ignore[arg-type]
+                            rotation=p.rotation,
+                        )
+                        if reg.coord_space == "pdf_points_media"
+                        else info.pages[reg.page_index]
+                    )
+                    accepted_masks[reg.page_index].append(
+                        region_bbox_to_normalized(
+                            (reg.bbox[0], reg.bbox[1], reg.bbox[2], reg.bbox[3]),
+                            reg.coord_space,
+                            geom,
+                        )
+                    )
         report = verify_standalone_pdf(
             output_file,
             expected_pages,
+            accepted_masks=accepted_masks,
+            dpi=verify_dpi,
             canaries=canary or None,
             allow_degraded_verifier=allow_degraded_verifier,
         )

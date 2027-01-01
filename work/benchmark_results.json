@@ -5,7 +5,7 @@
     "processor": "",
     "cpu_count": 16
   },
-  "peak_self_rss_kb": 204100,
+  "peak_self_rss_kb": 206732,
   "results": [
     {
       "kind": "born_digital",
@@ -13,10 +13,10 @@
       "dpi": 150,
       "source_bytes": 751,
       "output_bytes_mean": 14835,
-      "preview_p50_sec": 0.0986,
-      "preview_max_sec": 0.0986,
-      "export_p50_sec": 0.3558,
-      "export_max_sec": 0.3558,
+      "preview_p50_sec": 0.0977,
+      "preview_max_sec": 0.0977,
+      "export_p50_sec": 0.3522,
+      "export_max_sec": 0.3522,
       "exact_pixel_fidelity_outside_mask": 0.9995,
       "ocr_sample": null
     },
@@ -26,10 +26,10 @@
       "dpi": 150,
       "source_bytes": 4713,
       "output_bytes_mean": 145547,
-      "preview_p50_sec": 0.2961,
-      "preview_max_sec": 0.2961,
-      "export_p50_sec": 1.7241,
-      "export_max_sec": 1.7241,
+      "preview_p50_sec": 0.288,
+      "preview_max_sec": 0.288,
+      "export_p50_sec": 1.6767,
+      "export_max_sec": 1.6767,
       "exact_pixel_fidelity_outside_mask": 0.9995,
       "ocr_sample": null
     },
@@ -39,10 +39,10 @@
       "dpi": 150,
       "source_bytes": 44701,
       "output_bytes_mean": 1453117,
-      "preview_p50_sec": 2.1711,
-      "preview_max_sec": 2.1711,
-      "export_p50_sec": 14.7991,
-      "export_max_sec": 14.7991,
+      "preview_p50_sec": 2.1242,
+      "preview_max_sec": 2.1242,
+      "export_p50_sec": 14.6825,
+      "export_max_sec": 14.6825,
       "exact_pixel_fidelity_outside_mask": null,
       "ocr_sample": null
     },
@@ -52,13 +52,13 @@
       "dpi": 150,
       "source_bytes": 10121,
       "output_bytes_mean": 8470,
-      "preview_p50_sec": 0.1001,
-      "preview_max_sec": 0.1001,
-      "export_p50_sec": 0.3511,
-      "export_max_sec": 0.3511,
+      "preview_p50_sec": 0.1013,
+      "preview_max_sec": 0.1013,
+      "export_p50_sec": 0.3453,
+      "export_max_sec": 0.3453,
       "exact_pixel_fidelity_outside_mask": 0.9995,
       "ocr_sample": {
-        "ocr_detect_sec": 2.6904,
+        "ocr_detect_sec": 2.5257,
         "coverage": {
           "pages_total": 1,
           "pages_ocr_attempted": 1,
@@ -74,10 +74,10 @@
       "dpi": 150,
       "source_bytes": 98416,
       "output_bytes_mean": 81906,
-      "preview_p50_sec": 0.3585,
-      "preview_max_sec": 0.3585,
-      "export_p50_sec": 1.7035,
-      "export_max_sec": 1.7035,
+      "preview_p50_sec": 0.3425,
+      "preview_max_sec": 0.3425,
+      "export_p50_sec": 1.6591,
+      "export_max_sec": 1.6591,
       "exact_pixel_fidelity_outside_mask": 0.9995,
       "ocr_sample": null
     },
@@ -87,12 +87,131 @@
       "dpi": 150,
       "source_bytes": 981816,
       "output_bytes_mean": 816716,
-      "preview_p50_sec": 2.8161,
-      "preview_max_sec": 2.8161,
-      "export_p50_sec": 16.9519,
-      "export_max_sec": 16.9519,
+      "preview_p50_sec": 2.7646,
+      "preview_max_sec": 2.7646,
+      "export_p50_sec": 14.7999,
+      "export_max_sec": 14.7999,
       "exact_pixel_fidelity_outside_mask": null,
       "ocr_sample": null
+    }
+  ],
+  "detection_quality_by_subgroup": [
+    {
+      "subgroup": "born_digital",
+      "coverage": {
+        "pages_total": 1,
+        "pages_ocr_attempted": 0,
+        "pages_ocr_low_confidence": 0,
+        "pages_unsupported": 0
+      },
+      "per_entity": {
+        "email": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "phone": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "government_id": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "ip_address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      }
+    },
+    {
+      "subgroup": "clean_scan",
+      "coverage": {
+        "pages_total": 1,
+        "pages_ocr_attempted": 1,
+        "pages_ocr_low_confidence": 0,
+        "pages_unsupported": 0
+      },
+      "per_entity": {
+        "email": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "phone": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "government_id": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "ip_address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      }
+    },
+    {
+      "subgroup": "low_contrast_scan",
+      "coverage": {
+        "pages_total": 1,
+        "pages_ocr_attempted": 1,
+        "pages_ocr_low_confidence": 0,
+        "pages_unsupported": 0
+      },
+      "per_entity": {
+        "email": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "phone": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "government_id": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "ip_address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      }
     }
   ]
 }

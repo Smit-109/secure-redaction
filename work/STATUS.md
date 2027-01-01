@@ -5,10 +5,23 @@
 
 ## Observed Verification Results (Final Run)
 - **Lint**: `.venv/bin/ruff check core cli fixtures tests benchmarks server scripts` -> Exit 0 (`All checks passed!`)
-- **Python Test Suite**: `.venv/bin/pytest -v` -> Exit 0 (`31 passed in 33.31s`)
+- **Python Test Suite**: `.venv/bin/pytest -v` -> Exit 0 (`35 passed in 41.30s`)
   - Unit & Property (`test_geometry.py`, `test_plan.py`, `test_receipt.py`, `test_fixtures.py`): 10 passed
   - Integration (`test_pdf_pipeline.py`, `test_detect_ocr.py`, `test_api_security.py`, `test_offline.py`, `test_cli_batch_and_images.py`, `test_team_isolation.py`): 11 passed
-  - Adversarial & Mutation (`test_redaction_guarantees.py`, `test_privacy_and_logs.py`): 10 passed
+  - Adversarial, Fuzzing & Mutation (`test_redaction_guarantees.py`, `test_privacy_and_logs.py`, `test_fuzz_and_extra_mutations.py`): 14 passed (includes Hypothesis binary fuzzing, negative MediaBox origin + rotation, embedded raster image canary + Ghostscript 4th-stack check, `/ExtGState` & standalone pixel-leak mutations)
+- **Web UI Tests, `axe-core` Audit & Build** (`apps/web/`):
+  - `npm test` (Vitest + Testing Library + `axe-core` WCAG audit): Exit 0 (`2 passed`, `0` axe-core violations)
+  - `npm run lint` (`tsc --noEmit`): Exit 0
+  - `npm run build` (`tsc -b && vite build`): Exit 0 (`dist/index.html`, `dist/assets/*.css`, `dist/assets/*.js`)
+- **Live Browser & Loopback E2E**:
+  - `google-chrome --headless=new --dump-dom` against live `secure-redaction serve` rendered the React SPA cleanly (`HEADLESS_CHROME_LIVE_UI_RENDER_OK`)
+  - Full E2E HTTP session (`open -> detect -> review -> redact -> export -> receipt -> delete`) + CLI `verify`/`receipt-verify` passed
+- **Offline Bundle & Air-Gapped Install**:
+  - `./deploy/build_offline_bundle.sh dist/offline-bundle` + `sha256sum -c SHA256SUMS` + `pip install --no-index --find-links ... secure-redaction[ocr]` -> `AIRGAPPED_INSTALL_OK`
+- **Labeled Subgroup Detection & 1/10/100p Benchmarks** (`work/benchmark_results.json`):
+  - `born_digital`, `clean_scan`, `low_contrast_scan`: precision `1.0`, recall `1.0` across synthetic `email`, `phone`, `government_id`, `ip_address` fixtures
+  - 100p born-digital (150 DPI): preview `2.17s` / verified export `14.80s`; 100p scanned (150 DPI): preview `2.82s` / verified export `16.95s`
+- **SBOM**: `work/sbom.cdx.json` (CycloneDX 1.5 JSON)
 - **Security/QA Agent Review (`uaf-reviewer`)**:
   - Identified and verified fixes for: `pdfminer.six` double-rotation on rotated/cropped PDFs (`core/geometry.py`, `core/extract.py`), negative `pad_px` validation (`core/geometry.py`, `core/jobs.py`, `core/api/local_app.py`, `cli/main.py`), Poppler fail-closed default when unavailable (`core/verify.py`), EXIF-transposed JPEG isolation (`core/ingest.py`), quarantine SHA-256 TOCTOU check (`core/jobs.py`, `core/detect.py`), IPv6 `[::1]` Host parsing (`core/api/local_app.py`), team server upload streaming/atomic `BEGIN IMMEDIATE` quota+audit/re-approval lock (`server/app.py`, `server/store.py`, `server/auth.py`), and UI DPI invalidation (`apps/web/src/App.tsx`).
 - **Web UI Tests & Build** (`apps/web/`):

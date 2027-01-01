@@ -824,10 +824,14 @@ export function App() {
                 )}
                 {regions.map((r) => {
                   const finding = r.finding_id ? findingsMap[r.finding_id] : undefined;
+                  const statusLabel =
+                    r.status === "accepted" && redactResult?.passed
+                      ? "APPLIED & VERIFIED"
+                      : r.status.toUpperCase();
                   return (
                     <div key={r.region_id} className="finding-card">
                       <div style={{ display: "flex", justifyContent: "space-between", gap: "0.4rem" }}>
-                        <span className="badge">{r.status.toUpperCase()}</span>
+                        <span className="badge">{statusLabel}</span>
                         <span style={{ fontSize: "0.8rem" }}>
                           Page {r.page_index + 1} • {r.category}
                         </span>

@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
@@ -11,7 +12,9 @@ describe("Secure Redaction UI accessibility and keyboard workflow (A20, R12)", (
 
   it("renders token unlock gate when no session token is present and supports keyboard unlock", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    const { container } = render(<App />);
+    const axeUnlock = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+    expect(axeUnlock.violations).toEqual([]);
     const input = screen.getByLabelText(/Session Bearer Token/i);
     await user.type(input, "local-dev-token");
     await user.click(screen.getByRole("button", { name: /Unlock Local Session/i }));
@@ -156,7 +159,7 @@ describe("Secure Redaction UI accessibility and keyboard workflow (A20, R12)", (
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    render(<App />);
+    const { container } = render(<App />);
     // URL hash token extracted & stripped cleanly
     expect(window.location.hash).toBe("");
 
@@ -187,9 +190,18 @@ describe("Secure Redaction UI accessibility and keyboard workflow (A20, R12)", (
     expect(
       await screen.findByRole("heading", { name: /Verification Passed/i }),
     ).toBeInTheDocument();
+    expect(screen.getAllByText("APPLIED & VERIFIED").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("<img src=x onerror=alert(1)>")).toBeInTheDocument();
     expect(document.querySelectorAll("img[src='x']")).toHaveLength(0);
     expect(screen.getByRole("button", { name: /Download Verified Artifact/i })).toBeEnabled();
     expect(screen.getByRole("button", { name: /Download Minimal Receipt/i })).toBeEnabled();
+
+    // Audit full active workbench DOM with axe-core (zero ARIA/landmark/label violations)
+    const axeActive = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+    expect(axeActive.violations).toEqual([]);
+
+    // Changing Export Raster DPI invalidates prior verification cleanly
+    await user.selectOptions(screen.getByLabelText(/Export Raster DPI/i), "300");
+    expect(screen.queryByRole("heading", { name: /Verification Passed/i })).not.toBeInTheDocument();
   });
 });
