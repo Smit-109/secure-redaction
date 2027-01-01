@@ -49,11 +49,6 @@ class SessionWorkspace:
     verification_checks: list[dict[str, Any]] = field(default_factory=list)
 
 
-class PlanUpdateRequest(BaseModel):
-    regions: list[PlanRegion]
-    render_dpi: int = 200
-
-
 class RedactExecuteRequest(BaseModel):
     regions: list[PlanRegion]
     render_dpi: int = Field(default=200, ge=72, le=300)

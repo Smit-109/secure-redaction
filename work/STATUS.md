@@ -56,5 +56,5 @@
 - **Technical / Platform Limits**:
   - High-assurance raster mode removes selectable text and accessibility tags in output PDFs (explicitly disclosed in UI, CLI, and receipts).
   - Non-POSIX platforms lack `resource.setrlimit` process memory/CPU enforcement in `core/worker.py`.
-  - When host Poppler CLI tools (`pdfinfo`, `pdftotext`, `pdftoppm`) are absent, third-stack Poppler verification reports `SKIPPED_TOOL_UNAVAILABLE`.
+  - When host Poppler CLI tools (`pdfinfo`, `pdftotext`, `pdftoppm`) are absent, third-stack Poppler verification fails closed (`POPPLER_UNAVAILABLE_FAIL_CLOSED`) unless `--allow-degraded-verifier` is explicitly passed (`DEGRADED_TOOL_UNAVAILABLE`).
   - Team OIDC/JWT currently ships with HS256 offline verification; production RS256/EdDSA JWKS verification should be wired to the operator's IdP keys before internet-facing deployment.

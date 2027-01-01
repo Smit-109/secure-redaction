@@ -44,8 +44,10 @@ jobs:
           mkdir -p release-dist
           python -m build --outdir release-dist
           ./deploy/build_offline_bundle.sh release-dist/offline-bundle
+          tar -C release-dist -czf release-dist/secure-redaction-offline-bundle.tar.gz offline-bundle
+          rm -rf release-dist/offline-bundle
           python scripts/generate_sbom.py --out release-dist/sbom.cdx.json
-          (cd release-dist && find . -type f ! -name "SHA256SUMS" -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          (cd release-dist && find . -maxdepth 1 -type f ! -name "SHA256SUMS" -print0 | sort -z | xargs -0 sha256sum | sed 's| \./| |' > SHA256SUMS)
 
       - name: Upload Release Draft Assets
         uses: softprops/action-gh-release@a06a81a03ee405af7f2048a818ed3f03bbf837e1 # v2.0.8

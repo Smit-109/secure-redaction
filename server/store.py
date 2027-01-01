@@ -308,7 +308,6 @@ class TeamStore:
         finally:
             conn.close()
         return {**payload, "entry_hash": digest}
-        return {**payload, "entry_hash": digest}
 
     def list_audit(self, tenant_id: str) -> list[dict[str, Any]]:
         with self._connect() as conn:

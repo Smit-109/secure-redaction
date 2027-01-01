@@ -26,4 +26,4 @@ python3 -m venv .venv
 System prerequisites for third-stack Poppler verification (`poppler-utils`):
 - Linux (Debian/Ubuntu): `sudo apt-get install poppler-utils`
 - macOS (Homebrew): `brew install poppler`
-- Windows: Poppler binaries on `PATH` (if omitted, `pypdf` + `pikepdf` verification still runs and Poppler check reports `SKIPPED_TOOL_UNAVAILABLE`).
+- Windows: Poppler binaries on `PATH` (if omitted, verification fails closed with `POPPLER_UNAVAILABLE_FAIL_CLOSED` unless `--allow-degraded-verifier` is explicitly passed for 2-stack `pypdf` + `pikepdf` verification).
