@@ -34,6 +34,9 @@ jobs:
       - name: Lint with ruff
         run: ruff check core cli fixtures tests benchmarks server scripts
 
+      - name: Secret & hygiene scan
+        run: python scripts/secret_scan.py
+
       - name: Run unit, integration, and adversarial tests
         run: pytest -m "unit or integration or adversarial"
 
