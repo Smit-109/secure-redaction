@@ -2,16 +2,15 @@
 
 Use the repository root for the commands below. The shell examples target Linux and Bash with Python 3.11, Git and an authenticated GitHub CLI. Keep tokens, originals and real customer files private.
 
-## 1. Review the first pull request
+## 1. Review incoming work
 
-1. Open **Pull requests** and select the release preparation PR. Under **Files changed**, review packaging, checks, dependency changes and the demo. The GIF uses synthetic data.
-2. Open **Checks**. Require green Python, web, Windows and macOS jobs. For a red job, open the first failing step, reproduce it on a trusted branch, push a fix and wait for the new checks. Windows and macOS currently run unit tests only.
-3. Open **Reviewers** and request an eligible code owner. At setup, main required one approval including code-owner review, and the only listed owner was the repository owner. If you authored the PR, you cannot approve it yourself. If GitHub blocks merging, arrange a trusted second maintainer with appropriate access and code ownership on the base branch through repository governance. A change to CODEOWNERS inside the pending PR cannot approve that PR. Keep protections in place. Do not grant access to a stranger to unblock a merge.
-   - For a single-owner repository, first identify someone you already trust to maintain this code. Discuss the responsibility privately. Only if you authorize write access, open **Settings → Collaborators → Add people**, verify their account and invite them. Write access is consequential.
-   - Once they accept, have **them** author a separate PR against main adding their GitHub handle alongside yours on the wildcard and applicable specific lines in `.github/CODEOWNERS`. Review that small PR yourself as the existing code owner, check CI and merge it. Use the stricter review process for security-critical files.
-   - Update the release branch from main, wait for CI again and ask the new eligible owner to review the actual changes. If GitHub still shows a blocked review, inspect the rule before proceeding. Without a trusted reviewer, leave the PR open.
-4. After review, use **Squash and merge** if available. Preserve the DCO sign-off in the commit message. Check **Actions → CI** for the resulting main commit. The merge alone creates no tag or release.
-5. Check dependency PRs #4, #5 and #6 after merge. If still open, compare the installed versions with their requested versions and close superseded PRs with a link to the merged change. Do not merge obsolete lockfiles.
+The repository currently has a solo maintainer. Check **Settings → Branches** and collaborator access before adding anyone. The general approval count is zero across main. All four checks are required, including for administrators. CODEOWNERS requests review. The owner personally reviews and merges outside contributions. Reassess the rules before granting write access.
+
+1. Open **Pull requests → Files changed**. Inspect the full diff, including workflow, dependency, permission and build changes. Check every commit for DCO sign-off.
+2. If a fork is waiting for workflow approval, review the proposed code first. Use **Approve and run** only for a trusted CI run. This authorizes execution, separate from approving the contribution.
+3. For outside PRs, use **Review changes → Request changes** for defects or missing sign-off. After fixes, check the latest revision and all four jobs. Use **Approve → Submit review** when satisfied.
+4. Merge only after review. Preserve sign-offs. Verify **Actions → CI** on the resulting main commit. Site changes deploy through **Project website**. Merging alone never publishes release packages.
+5. For your own changes, open a PR and inspect the diff and green checks before merging. GitHub does not offer self-approval.
 
 ## 2. Qualify the candidate
 

@@ -6,7 +6,7 @@
 
 **Pre-release software.** Start with synthetic data. Independent security review is pending. Verification checks the output against the masks you approved. It cannot tell you whether you selected every sensitive detail.
 
-[Download main source ZIP](https://github.com/Smit-109/secure-redaction/archive/refs/heads/main.zip) · [Install from source](#quickstart) · [Contribute](CONTRIBUTING.md) · [Maintainer guide](docs/MAINTAINER.md)
+[Interactive example](https://smit-109.github.io/secure-redaction/) · [Discussions](https://github.com/Smit-109/secure-redaction/discussions) · [Download main source ZIP](https://github.com/Smit-109/secure-redaction/archive/refs/heads/main.zip) · [Install from source](#quickstart) · [Contribute](CONTRIBUTING.md) · [Maintainer guide](docs/MAINTAINER.md)
 
 ![Synthetic demo showing two contact suggestions, a manual mask for a missed ID, and verified output](docs/screenshots/demo.gif)
 
@@ -32,26 +32,21 @@ The detector found the email and phone but missed the fictional ID. The reviewer
 - System Poppler utilities (`poppler-utils` on Debian/Ubuntu, `poppler` via Homebrew on macOS) for independent third-stack verification
 - Node.js `22.12+` (only required to build/develop the web UI)
 
-### Install & Launch Local Workbench
+### Start the workbench
+
+On Linux or macOS, run this from a trusted copy of the extracted project with Python 3.11, Node 22.12+ and Poppler installed.
 
 ```bash
-# In the extracted project folder on Linux or macOS
-python3.11 -m venv .venv
-.venv/bin/pip install -e ".[ocr,dev]"
-
-# Build static React UI once
-cd apps/web && npm ci && npm run build && cd ../..
-
-# Generate fictional examples in a local temporary folder
-.venv/bin/python -c 'from pathlib import Path; from tempfile import mkdtemp; from fixtures.synthetic.generator import generate_synthetic_corpus; print(generate_synthetic_corpus(Path(mkdtemp())).basic_pdf)'
-
-# Launch local loopback workbench (127.0.0.1 only, per-session Bearer token)
-.venv/bin/secure-redaction serve --port 8765
+bash scripts/start.sh
 ```
+
+The first run installs dependencies in `.workbench/` and needs internet access. Later launches reuse the build unless the setup inputs change. For a different port use `PORT=8766 bash scripts/start.sh`. The printed sample path points to a fictional PDF. For development, follow [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Open the local URL printed after **Open UI**. Keep that URL private because it includes your session token. Select the generated `basic_canary.pdf`, click **Detect Local Text & OCR**, review the two contact suggestions and draw a box over the fictional ID. Click **Burn Masks & Verify Output**. Inspect the verified preview and download both files. Stop the server with Ctrl+C.
 
 ### CLI & Batch Workflow
+
+These examples assume the developer environment from `make setup`. For the launcher installation, replace `.venv/bin/` with `.workbench/env/bin/`.
 
 ```bash
 # 1. Inspect document bounds and hidden-structure warnings safely

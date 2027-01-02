@@ -47,3 +47,6 @@ Thumbs.db
 .vscode/
 .idea/
 .uaf/
+
+# Local workbench and generated fictional samples
+.workbench/
