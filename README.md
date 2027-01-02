@@ -1,6 +1,16 @@
-# Secure Redaction — Verifiable Document Disclosure
+# Secure Redaction
 
-An open-source, offline-capable redaction workbench for PDFs, PNGs, and JPEGs. Rather than drawing cosmetic black rectangles over source content, Secure Redaction burns masks into RGB24 pixel buffers inside isolated subprocesses, reconstructs a brand-new minimal artifact from scratch, verifies the output across multiple independent parsers and renderers, and emits a privacy-preserving verification receipt.
+[![CI](https://github.com/Smit-109/secure-redaction/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Smit-109/secure-redaction/actions/workflows/ci.yml) · [Apache 2.0](LICENSE) · [Release history](https://github.com/Smit-109/secure-redaction/releases) · [First issues](https://github.com/Smit-109/secure-redaction/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+
+**Redact PDFs and images locally, then check the exported file.** Review suggested masks, draw any missing ones and save an image-only PDF, PNG or JPEG with a verification receipt.
+
+**Pre-release software.** Start with synthetic data. Independent security review is pending. Verification checks the output against the masks you approved. It cannot tell you whether you selected every sensitive detail.
+
+[Download main source ZIP](https://github.com/Smit-109/secure-redaction/archive/refs/heads/main.zip) · [Install from source](#quickstart) · [Contribute](CONTRIBUTING.md) · [Maintainer guide](docs/MAINTAINER.md)
+
+![Synthetic demo showing two contact suggestions, a manual mask for a missed ID, and verified output](docs/screenshots/demo.gif)
+
+The detector found the email and phone but missed the fictional ID. The reviewer added a third mask. The final preview shows the public header and footer still visible.
 
 ## Key Properties
 - **Offline & privacy by default**: Runs locally with zero accounts, zero telemetry, and no outbound network calls at runtime.
@@ -20,20 +30,26 @@ An open-source, offline-capable redaction workbench for PDFs, PNGs, and JPEGs. R
 ### Prerequisites
 - Python `3.11+`
 - System Poppler utilities (`poppler-utils` on Debian/Ubuntu, `poppler` via Homebrew on macOS) for independent third-stack verification
-- Node.js `20+` (only required to build/develop the web UI)
+- Node.js `22.12+` (only required to build/develop the web UI)
 
 ### Install & Launch Local Workbench
 
 ```bash
+# In the extracted project folder on Linux or macOS
 python3.11 -m venv .venv
 .venv/bin/pip install -e ".[ocr,dev]"
 
 # Build static React UI once
 cd apps/web && npm ci && npm run build && cd ../..
 
+# Generate fictional examples in a local temporary folder
+.venv/bin/python -c 'from pathlib import Path; from tempfile import mkdtemp; from fixtures.synthetic.generator import generate_synthetic_corpus; print(generate_synthetic_corpus(Path(mkdtemp())).basic_pdf)'
+
 # Launch local loopback workbench (127.0.0.1 only, per-session Bearer token)
 .venv/bin/secure-redaction serve --port 8765
 ```
+
+Open the local URL printed after **Open UI**. Keep that URL private because it includes your session token. Select the generated `basic_canary.pdf`, click **Detect Local Text & OCR**, review the two contact suggestions and draw a box over the fictional ID. Click **Burn Masks & Verify Output**. Inspect the verified preview and download both files. Stop the server with Ctrl+C.
 
 ### CLI & Batch Workflow
 

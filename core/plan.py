@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import uuid
 from datetime import UTC, datetime
+from importlib.resources import files
 from pathlib import Path
 from typing import Any, Literal
 
@@ -16,7 +17,7 @@ from core.geometry import region_bbox_to_normalized
 from core.ingest import DocumentInspection
 from core.limits import DEFAULT_LIMITS, ResourceLimits
 
-SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schemas" / "plan.schema.json"
+SCHEMA_PATH = files("core") / "schemas" / "plan.schema.json"
 
 
 class PlanPage(BaseModel):

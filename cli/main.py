@@ -8,6 +8,7 @@ from pathlib import Path
 
 import typer
 
+from core import __version__
 from core.batch import execute_batch_manifest, prepare_batch_manifest
 from core.detect import detect_sensitive_regions
 from core.errors import ErrorCode, RedactionError
@@ -24,6 +25,14 @@ app = typer.Typer(
     help="Offline-capable, verifiable high-assurance PDF and image redaction CLI.",
     no_args_is_help=True,
 )
+
+
+@app.callback(invoke_without_command=True)
+def root(version: bool = typer.Option(False, "--version", is_eager=True)) -> None:
+    """Offline document redaction and verification."""
+    if version:
+        typer.echo(f"secure-redaction {__version__}")
+        raise typer.Exit()
 
 
 def _emit_error(exc: RedactionError, json_output: bool) -> None:

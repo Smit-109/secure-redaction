@@ -1,6 +1,10 @@
 # Changelog
 
-## [0.1.0-rc1] — Local Pre-Release Candidate (Unpublished)
+## [0.1.0-rc.1] — Local Pre-Release Candidate (Unpublished)
+
+### Packaging and release checks
+- Include the five runtime schemas in the wheel and verify an installed copy outside the checkout.
+- Show the candidate version in the CLI and workbench. Check the tag, changelog and web versions before building release assets.
 
 ### Supported Formats (High-Assurance Raster Mode)
 - **PDF** (born-digital and scanned PDFs; encrypted PDFs rejected safely)

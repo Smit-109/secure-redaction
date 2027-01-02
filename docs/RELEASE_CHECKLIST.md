@@ -7,5 +7,7 @@
 - [x] Apache-2.0 `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `GOVERNANCE.md`, `ROADMAP.md`, `CHANGELOG.md`, and `.github/CODEOWNERS` ready
 - [ ] **PUBLIC LAUNCH GATE**: Independent human security review (never fabricated)
 - [ ] **PUBLIC LAUNCH GATE**: Parallel market/user validation interviews (8–10 real interviews)
-- [ ] **CI RUNNER GATE**: Verify `cross-platform-smoke` (`macos-latest`, `windows-latest`) on GitHub Actions
-- [ ] **OWNER ACTION**: Authorize pushing to GitHub (`Smit-109/secure-redaction`) and enabling branch protection + Private Vulnerability Reporting
+- [x] Baseline macOS and Windows unit smoke jobs [passed on c146c0c](https://github.com/Smit-109/secure-redaction/actions/runs/53186497182). Branch protection and private vulnerability reporting were enabled at review.
+- [ ] Check all four CI jobs for the exact commit to tag, including the Linux wheel install.
+- [ ] Confirm the tag matches `python3.11 scripts/version.py` and review draft assets using the [maintainer guide](MAINTAINER.md).
+- [ ] Obtain owner approval before publishing any release.

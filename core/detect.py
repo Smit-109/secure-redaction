@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import uuid
 from dataclasses import dataclass
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +20,7 @@ from core.policy import RedactionPolicy, default_policy
 from core.render import render_document_pages
 from core.storage import private_workdir, quarantine_copy, sha256_file, validate_input_file
 
-FINDINGS_SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schemas" / "findings.schema.json"
+FINDINGS_SCHEMA_PATH = files("core") / "schemas" / "findings.schema.json"
 
 
 def mask_preview(value: str) -> str:

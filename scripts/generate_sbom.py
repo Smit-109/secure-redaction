@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib.metadata as md
 import json
+import runpy
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -55,7 +56,9 @@ def generate_sbom(web_lockfile: Path | None = None) -> dict[str, Any]:
             "component": {
                 "type": "application",
                 "name": "secure-redaction",
-                "version": "0.1.0",
+                "version": runpy.run_path(str(Path(__file__).resolve().parents[1] / "core/_version.py"))[
+                    "VERSION"
+                ],
             },
         },
         "components": components,

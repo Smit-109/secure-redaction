@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "secure-redaction"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Offline-capable, verifiable document disclosure and high-assurance PDF/image redaction workbench"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -48,6 +48,12 @@ dev = [
 
 [project.scripts]
 secure-redaction = "cli.main:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "core._version.VERSION"}
+
+[tool.setuptools.package-data]
+core = ["schemas/*.schema.json"]
 
 [tool.setuptools.packages.find]
 include = ["core*", "cli*", "fixtures*", "server*"]

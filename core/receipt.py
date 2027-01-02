@@ -6,6 +6,7 @@ import base64
 import json
 import uuid
 from datetime import UTC, datetime
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +27,7 @@ from core.errors import ErrorCode, RedactionError
 from core.storage import sha256_file
 from core.verify import VerificationReport
 
-RECEIPT_SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schemas" / "receipt.schema.json"
+RECEIPT_SCHEMA_PATH = files("core") / "schemas" / "receipt.schema.json"
 
 DEFAULT_LIMITATIONS = [
     (
