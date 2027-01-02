@@ -16,6 +16,10 @@ def generate_sbom(web_lockfile: Path | None = None) -> dict[str, Any]:
     components: list[dict[str, Any]] = []
     for dist in sorted(md.distributions(), key=lambda d: d.metadata["Name"].lower()):
         name = dist.metadata["Name"]
+        # The root application is already described in metadata. An editable
+        # install may still have stale distribution metadata after a bump.
+        if name.lower().replace("_", "-") == "secure-redaction":
+            continue
         ver = dist.metadata["Version"]
         lic = dist.metadata.get("License-Expression") or dist.metadata.get("License") or "UNKNOWN"
         components.append(
