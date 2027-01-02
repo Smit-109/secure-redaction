@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secure Redaction — Offline PDF and image redaction</title>
+<meta name="description" content="Review suggested masks, redact PDFs and images locally, and check the result. Try a fictional example, install the open-source workbench or contribute.">
+<link rel="canonical" href="https://smit-109.github.io/secure-redaction/">
+<meta property="og:title" content="Secure Redaction · Offline PDF and image redaction">
+<meta property="og:description" content="Try a fictional document. Can you spot the ID the detector missed?">
+<meta property="og:image" content="https://smit-109.github.io/secure-redaction/share.png">
+<link rel="stylesheet" href="style.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="./"><i></i>Secure Redaction</a>
+<nav aria-label="Main"><a href="#install">Install</a><a href="#help">Contribute</a><a href="https://github.com/Smit-109/secure-redaction">GitHub ↗</a></nav></header>
+<main id="main">
+<section class="hero">
+<div class="intro">
+<div class="label"><b></b> Open source · Pre-release</div>
+<h1>Share the facts.<br><em>Mask the rest.</em></h1>
+<p>Redact PDFs and images on your computer. Review detected details, cover anything missed, then check the exported file.</p>
+<div class="actions"><a class="primary" href="#install">Try it locally <span>↓</span></a><a href="#how">How it works ↓</a></div>
+<small>PDF &nbsp; / &nbsp; PNG &nbsp; / &nbsp; JPEG &nbsp; · &nbsp; Apache 2.0</small>
+</div>
+<div class="demo">
+<div class="meta"><span>Interactive example</span><span>Fictional data</span></div>
+<div class="paper" id="paper" data-step="1">
+<div class="top"><strong>Northline</strong><span>CASE FILE &nbsp; / &nbsp; 07</span></div>
+<h3>Disclosure request</h3>
+<div class="line"><span>Subject</span>Public meeting minutes</div>
+<div class="line"><span>Contact</span><mark>alex@example.invalid</mark></div>
+<div class="line"><span>Phone</span><mark>202 555 0107</mark></div>
+<div class="line"><span>Case ID</span><mark class="id">NL-0248-X</mark></div>
+<div class="end">Distribution approved for public records.</div>
+</div>
+<div class="steps" role="group" aria-label="Compare the fictional document">
+<button aria-pressed="false">Original</button><button aria-pressed="true">Detected</button><button aria-pressed="false">Reviewed</button>
+</div>
+<p id="note" role="status">Two suggestions. Can you spot the case ID the detector missed?</p>
+<noscript>The comparison needs JavaScript. The installation instructions work without it.</noscript>
+</div>
+</section>
+<section id="how"><div class="label">01 / Workflow</div><h2>What does verification check?</h2>
+<div class="columns">
+<article><h3>Find the details</h3><p>Text extraction and local OCR suggest possible matches. The example above illustrates a missed identifier. It never accepts uploads.</p></article>
+<article><h3>Review every page</h3><p>Accept or reject suggestions and draw missing boxes. The workbench burns approved masks into fresh pixels. Raster PDFs lose selectable text and accessibility tags.</p></article>
+<article><h3>Check the export</h3><p>Independent checks look for residual content and mask failures. A receipt links to the output file. You still decide whether every sensitive detail was covered.</p><a href="https://github.com/Smit-109/secure-redaction/blob/main/docs/THREAT_MODEL.md">Read the threat model ↗</a></article>
+</div></section>
+<section id="install"><div class="label">02 / Local setup</div><h2>Try a fictional PDF.</h2>
+<p>Independent security review is pending. Use synthetic data only. On Linux or macOS, start with Git, Python 3.11, Node.js 22.12+ with npm, and Poppler. The first setup downloads dependencies.</p>
+<div class="terminal"><pre id="commands">git clone https://github.com/Smit-109/secure-redaction.git
+cd secure-redaction
+bash scripts/start.sh</pre><button id="copy">Copy</button></div>
+<p>Open the private URL printed after <strong>Open UI</strong>. Select the sample path shown in the terminal. Detect contacts, review the suggestions and draw a mask over the fictional ID. Verify the output before downloading. Press Ctrl+C in the terminal to stop.</p>
+<a href="https://github.com/Smit-109/secure-redaction/blob/main/docs/QUICKSTART.md">CLI walkthrough ↗</a>
+</section>
+<section id="help"><div class="label">03 / Community</div><h2>Make the next review easier.</h2>
+<p>Try the setup, describe a keyboard barrier or add a fictional test case. Choose an open issue and let others know what you plan to work on. Keep documents and session links private.</p>
+<div class="actions"><a class="primary" href="https://github.com/Smit-109/secure-redaction/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22">First issues ↗</a><a href="https://github.com/Smit-109/secure-redaction/blob/main/CONTRIBUTING.md">Contribution guide ↗</a><a href="https://github.com/Smit-109/secure-redaction/discussions">Discussions ↗</a></div>
+</section>
+</main>
+<footer><a class="brand" href="./"><i></i>Secure Redaction</a><a href="https://github.com/Smit-109/secure-redaction/security/advisories/new">Report a vulnerability privately ↗</a></footer>
+</body></html>

@@ -2,7 +2,18 @@
 
 Welcome! We appreciate contributions from developers, security researchers, linguists, accessibility advocates, and packagers.
 
+## Your first pull request
+
+1. Choose an [open starter issue](https://github.com/Smit-109/secure-redaction/issues?q=is%3Aopen+label%3A%22good+first+issue%22). Check for an existing PR and comment with your proposed change. Use [Discussions](https://github.com/Smit-109/secure-redaction/discussions) for questions.
+2. Fork the project on GitHub. Clone your fork and run `git switch -c fix/short-description`. Read the [Developer Certificate of Origin](https://developercertificate.org/) before signing off.
+3. Follow setup below. Change one thing and add a test where appropriate. Use fictional data. Keep session links and private files out of screenshots.
+4. Review `git diff`, stage only intended files, then use `git commit -s -m "test: describe the change"` if you certify the DCO. Run `git push -u origin HEAD`.
+5. Open a PR against `Smit-109/secure-redaction:main`. Link the issue, explain what changed and list tests run or skipped. A first-time contributor may need to wait for a maintainer to authorize CI.
+6. Respond to review feedback on the same branch. The maintainer reviews and merges external PRs. Merged work is credited in [project history](https://github.com/Smit-109/secure-redaction/graphs/contributors).
+
 ## Getting Started
+
+Use Python 3.11, Node 22.12+ with npm, Make and Poppler. Run these commands from a trusted checkout.
 
 ```bash
 make setup
