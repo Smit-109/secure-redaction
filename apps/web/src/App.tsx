@@ -1,3 +1,4 @@
+import { version } from "../package.json";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiClient } from "./api";
 import type {
@@ -408,7 +409,7 @@ export function App() {
 
       <header className="topbar">
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-          <strong>Secure Redaction</strong>
+          <strong>Secure Redaction <small>v{version}</small></strong>
           <nav aria-label="Workflow steps">
             <ol className="stepper">
               {WORKFLOW_STEPS.map((s) => (

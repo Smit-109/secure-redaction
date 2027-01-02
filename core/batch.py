@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import uuid
 from datetime import UTC, datetime
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +19,7 @@ from core.plan import load_plan
 from core.policy import RedactionPolicy
 from core.storage import atomic_write_bytes
 
-MANIFEST_SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schemas" / "manifest.schema.json"
+MANIFEST_SCHEMA_PATH = files("core") / "schemas" / "manifest.schema.json"
 
 
 def prepare_batch_manifest(

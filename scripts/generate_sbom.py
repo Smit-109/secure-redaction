@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib.metadata as md
 import json
+import runpy
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -15,6 +16,10 @@ def generate_sbom(web_lockfile: Path | None = None) -> dict[str, Any]:
     components: list[dict[str, Any]] = []
     for dist in sorted(md.distributions(), key=lambda d: d.metadata["Name"].lower()):
         name = dist.metadata["Name"]
+        # The root application is already described in metadata. An editable
+        # install may still have stale distribution metadata after a bump.
+        if name.lower().replace("_", "-") == "secure-redaction":
+            continue
         ver = dist.metadata["Version"]
         lic = dist.metadata.get("License-Expression") or dist.metadata.get("License") or "UNKNOWN"
         components.append(
@@ -55,7 +60,9 @@ def generate_sbom(web_lockfile: Path | None = None) -> dict[str, Any]:
             "component": {
                 "type": "application",
                 "name": "secure-redaction",
-                "version": "0.1.0",
+                "version": runpy.run_path(str(Path(__file__).resolve().parents[1] / "core/_version.py"))[
+                    "VERSION"
+                ],
             },
         },
         "components": components,

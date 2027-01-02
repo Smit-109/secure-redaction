@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
@@ -13,7 +14,7 @@ from pydantic import BaseModel, Field
 
 from core.errors import ErrorCode, RedactionError
 
-POLICY_SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schemas" / "policy.schema.json"
+POLICY_SCHEMA_PATH = files("core") / "schemas" / "policy.schema.json"
 
 
 class PolicyRule(BaseModel):

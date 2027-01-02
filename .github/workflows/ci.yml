@@ -40,6 +40,11 @@ jobs:
       - name: Run unit, integration, and adversarial tests
         run: pytest -m "unit or integration or adversarial"
 
+      - name: Check versions and test a clean wheel installation
+        run: |
+          python scripts/version.py
+          bash scripts/test_wheel.sh
+
   cross-platform-smoke:
     strategy:
       fail-fast: false

@@ -25,11 +25,15 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Check release version
+        run: python scripts/version.py --tag "$GITHUB_REF_NAME"
+
       - name: Build Web UI
         working-directory: apps/web
         run: |
           npm ci
           npm test
+          npm run lint
           npm run build
 
       - name: Install Python build tools and run tests
@@ -43,7 +47,9 @@ jobs:
         run: |
           mkdir -p release-dist
           python -m build --outdir release-dist
-          ./deploy/build_offline_bundle.sh release-dist/offline-bundle
+          ./deploy/build_offline_bundle.sh release-dist/offline-bundle release-dist/secure_redaction-*.whl
+          (cd release-dist/offline-bundle && sha256sum --quiet -c SHA256SUMS)
+          PIP_NO_INDEX=1 PIP_FIND_LINKS="$PWD/release-dist/offline-bundle/wheels" bash scripts/test_wheel.sh release-dist/secure_redaction-*.whl
           tar -C release-dist -czf release-dist/secure-redaction-offline-bundle.tar.gz offline-bundle
           rm -rf release-dist/offline-bundle
           python scripts/generate_sbom.py --out release-dist/sbom.cdx.json
@@ -53,6 +59,8 @@ jobs:
         uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           draft: true
+          prerelease: ${{ contains(github.ref_name, '-rc.') }}
+          fail_on_unmatched_files: true
           generate_release_notes: true
           files: |
             release-dist/*.whl
